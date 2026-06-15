@@ -1,0 +1,35 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Claude Code (ローカル設定)
+.claude/settings.local.json
+
+# IDE
+.vscode/
+*.swp
+*.swo
+
+# Flutter / Android (frontend/ 配下の補完)
+frontend/android/local.properties
+frontend/.flutter-plugins
+
+# Python バックエンド (今後の開発用)
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+*.env
+.env.*
+!.env.example
+venv/
+.venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
