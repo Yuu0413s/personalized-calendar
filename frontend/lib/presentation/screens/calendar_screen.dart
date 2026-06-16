@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:table_calendar/table_calendar.dart';
 import '../../data/models/event.dart';
+import '../../providers/auth_provider.dart';
 import '../widgets/event_dialog.dart';
 
-class CalendarScreen extends StatefulWidget {
+class CalendarScreen extends ConsumerStatefulWidget {
   const CalendarScreen({super.key});
 
   @override
-  State<CalendarScreen> createState() => _CalendarScreenState();
+  ConsumerState<CalendarScreen> createState() => _CalendarScreenState();
 }
 
-class _CalendarScreenState extends State<CalendarScreen> {
+class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   DateTime _focusedDay = DateTime.now();
   DateTime? _selectedDay;
   final Map<DateTime, List<Event>> _events = {};
@@ -91,14 +94,57 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
+  Future<void> _showLogoutDialog() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('ログアウト'),
+        content: const Text('ログアウトしますか？'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('キャンセル'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('ログアウト'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    await ref.read(authControllerProvider.notifier).signOut();
+
+    if (!mounted) return;
+
+    if (ref.read(authControllerProvider).hasError) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ログアウトに失敗しました')),
+      );
+      return;
+    }
+
+    context.go('/login');
+  }
+
   @override
   Widget build(BuildContext context) {
     final selectedDayEvents = _selectedDay != null ? _getEventsForDay(_selectedDay!) : <Event>[];
+    final isLoggingOut = ref.watch(authControllerProvider).isLoading;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('スケジュール'),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        actions: [
+          IconButton(
+            onPressed: isLoggingOut ? null : _showLogoutDialog,
+            icon: const Icon(Icons.logout),
+            tooltip: 'ログアウト',
+          ),
+        ],
       ),
       body: Column(
         children: [
