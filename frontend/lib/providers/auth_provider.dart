@@ -4,22 +4,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-final authStateChangesProvider = StreamProvider<AuthState>((ref) {
-  return Supabase.instance.client.auth.onAuthStateChange;
-});
-
-final currentSessionProvider = Provider<Session?>((ref) {
-  // authStateChangesProvider は再評価のトリガーとしてのみ使う。値は常に
-  // currentSession から読むことで、AuthState（onAuthStateChange の最後の
-  // イベント）と実際のセッション状態がズレている間に古い値を返さないようにする。
-  ref.watch(authStateChangesProvider);
-  return Supabase.instance.client.auth.currentSession;
-});
-
-final isLoggedInProvider = Provider<bool>((ref) {
-  return ref.watch(currentSessionProvider) != null;
-});
-
 class AuthController extends AsyncNotifier<void> {
   @override
   FutureOr<void> build() {}

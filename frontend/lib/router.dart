@@ -8,7 +8,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'presentation/screens/auth/login_screen.dart';
 import 'presentation/screens/auth/signup_screen.dart';
 import 'presentation/screens/calendar_screen.dart';
-import 'providers/auth_provider.dart';
 
 class GoRouterRefreshStream extends ChangeNotifier {
   GoRouterRefreshStream(Stream<dynamic> stream) {
@@ -34,7 +33,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     refreshListenable: refreshStream,
     redirect: (context, state) {
-      final isLoggedIn = ref.read(currentSessionProvider) != null;
+      // Riverpod 経由の派生 session provider は onAuthStateChange ストリームの配信を
+      // 経由して初めて更新されるため、signOut() 完了直後にこの redirect が呼ばれた
+      // 時点ではまだストリームのイベントが届かず古い値を返すことがある（その場合
+      // /login から / に押し戻されてしまう）。currentSession は signOut() 内で同期的に
+      // クリアされるため、ここでは直接読んで最新の状態を保証する。
+      final isLoggedIn = Supabase.instance.client.auth.currentSession != null;
       final isAuthRoute = state.matchedLocation == '/login' ||
           state.matchedLocation == '/signup';
 
